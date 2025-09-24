@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Perfil {
+  id       Int       @id @default(autoincrement()) @map("id")
+  nome     String    @unique @map("nome")
+  usuarios Usuario[]
+
+  @@map("perfil")
+}
+
+model Usuario {
+  id        Int       @id @default(autoincrement()) @map("id")
+  nome      String    @map("nome")
+  senha     String    @map("senha")
+  perfilId  Int       @map("perfil_id")
+  perfil    Perfil    @relation(fields: [perfilId], references: [id])
+  comentarios Comentario[]
+
+  @@map("usuario")
+}
+
+model Equipamento {
+  id           Int         @id @default(autoincrement()) @map("id")
+  nome         String      @map("nome")
+  descricao    String      @map("descricao")
+  imagem_url   String?     @map("imagem")
+  ativo        Boolean     @default(true) @map("ativo")
+  data_inclusao DateTime   @default(now()) @map("data_inclusao")
+  comentarios  Comentario[]
+
+  @@map("equipamento")
+}
+
+model Comentario {
+  id            Int         @id @default(autoincrement()) @map("id")
+  descricao     String      @map("descricao")
+  data_inclusao DateTime    @default(now()) @map("data_inclusao")
+  usuarioId     Int         @map("usuario_id")
+  equipamentoId Int         @map("equipamento_id")
+  usuario       Usuario     @relation(fields: [usuarioId], references: [id])
+  equipamento   Equipamento @relation(fields: [equipamentoId], references: [id])
+
+  @@map("comentario")
+}
